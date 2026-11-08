@@ -1,3 +1,128 @@
-h1 {
-    color:blue;
+:root {
+    --navy: #245584;
+    --gold: #f5c744;
+    --off-white: #f7f5f1;
+    --white: #ffffff;
+    --dark-text: #242424;
+    --gray-text: #666666;
+    --border: #e2e5e8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--off-white);
+    color: var(--dark-text);
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+}
+
+.api-page {
+    margin: auto;
+    max-width: 1000px;
+    padding: 70px 55px;
+}
+
+.api-hero {
+    background-color: var(--navy);
+    border-radius: 8px;
+    color: var(--white);
+    padding: 55px;
+}
+
+.api-label {
+    color: var(--gold);
+    font-size: 0.8em;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin: 0 0 14px;
+}
+
+.api-hero h1 {
+    font-size: 3em;
+    margin: 0 0 18px;
+}
+
+.api-hero > p:not(.api-label) {
+    line-height: 1.5;
+    margin: 0 0 28px;
+    max-width: 580px;
+}
+
+.api-button {
+    background-color: var(--gold);
+    border-radius: 5px;
+    color: var(--navy);
+    display: inline-block;
+    font-weight: bold;
+    padding: 14px 20px;
+    text-decoration: none;
+}
+
+.api-info {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-top: 30px;
+    padding: 35px;
+}
+
+.api-info h2 {
+    color: var(--navy);
+    margin-top: 0;
+}
+
+.api-info > p {
+    color: var(--gray-text);
+    line-height: 1.5;
+    margin-bottom: 0;
+}
+
+.api-request {
+    align-items: center;
+    background-color: var(--off-white);
+    border-left: 4px solid var(--gold);
+    display: flex;
+    gap: 15px;
+    margin: 22px 0;
+    padding: 16px;
+}
+
+.request-label {
+    background-color: var(--navy);
+    color: var(--white);
+    font-size: 0.8em;
+    font-weight: bold;
+    margin: 0;
+    padding: 6px 9px;
+}
+
+.api-request a {
+    color: var(--navy);
+    font-family: monospace;
+    font-size: 1.05em;
+    font-weight: bold;
+}
+
+@media (max-width: 700px) {
+    .api-page {
+        padding: 45px 25px;
+    }
+
+    .api-hero,
+    .api-info {
+        padding: 30px 25px;
+    }
+
+    .api-hero h1 {
+        font-size: 2.3em;
+    }
+
+    .api-request {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
 }

@@ -1,10 +1,40 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <link rel="stylesheet" href="index.css">
-  </head>
-  <body>
-    <h1>Fitness API</h1>
-    <p><a href="api/fitness/">All fitness</a></p>
-  </body>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>FitGuide API</title>
+        <link rel="stylesheet" href="index.css">
+    </head>
+
+    <body>
+        <main class="api-page">
+            <section class="api-hero">
+                <p class="api-label">FITGUIDE SERVER</p>
+                <h1>FitGuide API</h1>
+                <p>
+                    This server provides nutrition and recovery guide data
+                    for the FitGuide React website.
+                </p>
+
+                <a class="api-button" href="/api/fitness">
+                    View All Fitness Guides
+                </a>
+            </section>
+
+            <section class="api-info">
+                <h2>Available API Request</h2>
+
+                <div class="api-request">
+                    <p class="request-label">GET</p>
+                    <a href="/api/fitness">/api/fitness</a>
+                </div>
+
+                <p>
+                    This request returns a list of nutrition, hydration,
+                    meal, and recovery guides.
+                </p>
+            </section>
+        </main>
+    </body>
 </html>

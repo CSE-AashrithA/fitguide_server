@@ -19,15 +19,6 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage: storage });
 
-app.get("/api/fitness", (req, res) => {
-    res.send([guides]);
-  });
-  
-  // listen for incoming requests
-  app.listen(3000, () => {
-    console.log("Server is running");
-  });
-
 let guides = [
     {
         "_id": 1,
@@ -35,7 +26,7 @@ let guides = [
         "category": "Nutrition",
         "description": "Choose carbohydrates and lean protein before practice or competition for steady energy.",
         "best_time": "Two to three hours before activity",
-        "main_image": "pre-game-fuel.jpg"
+        "main_image": "images/pre-game-fuel.jpg"
     },
     {
         "_id": 2,
@@ -43,7 +34,7 @@ let guides = [
         "category": "Nutrition",
         "description": "Eat a balanced meal with protein and carbohydrates after a workout to support recovery.",
         "best_time": "Within two hours after activity",
-        "main_image": "recovery-meal.jpg"
+        "main_image": "images/recovery-meal.jpg"
     },
     {
         "_id": 3,
@@ -51,7 +42,7 @@ let guides = [
         "category": "Meals",
         "description": "Start busy mornings with a breakfast that includes protein, fruit, and whole grains.",
         "best_time": "Before morning classes or workouts",
-        "main_image": "breakfast.jpg"
+        "main_image": "images/breakfast.jpg"
     },
     {
         "_id": 4,
@@ -59,7 +50,7 @@ let guides = [
         "category": "Meals",
         "description": "Keep easy snacks available between classes to maintain your energy throughout the day.",
         "best_time": "Between meals or before practice",
-        "main_image": "snacks.jpg"
+        "main_image": "images/snacks.jpg"
     },
     {
         "_id": 5,
@@ -67,7 +58,7 @@ let guides = [
         "category": "Hydration",
         "description": "Drink water regularly throughout the day instead of waiting until you feel thirsty.",
         "best_time": "All day",
-        "main_image": "hydration.jpg"
+        "main_image": "images/hydration.jpg"
     },
     {
         "_id": 6,
@@ -75,7 +66,7 @@ let guides = [
         "category": "Meals",
         "description": "Build a lunch with carbohydrates, protein, vegetables, and healthy fats.",
         "best_time": "Midday",
-        "main_image": "balanced-lunch.jpg"
+        "main_image": "images/balanced-lunch.jpg"
     },
     {
         "_id": 7,
@@ -83,7 +74,7 @@ let guides = [
         "category": "Recovery",
         "description": "A balanced dinner helps restore energy after a long day of classes and training.",
         "best_time": "After evening practice",
-        "main_image": "dinner.jpg"
+        "main_image": "images/dinner.jpg"
     },
     {
         "_id": 8,
@@ -91,6 +82,16 @@ let guides = [
         "category": "Recovery",
         "description": "A fruit and protein smoothie is a quick option when you need recovery nutrition on the go.",
         "best_time": "After a workout",
-        "main_image": "c"
+        "main_image": "images/smoothie.jpg"
     }
 ];
+
+app.get("/api/fitness", (req, res) => {
+    res.send(guides);
+});
+
+const port = process.env.PORT || 3000;
+
+app.listen(port, () => {
+    console.log("Server is running");
+});

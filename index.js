@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
+const Joi = require("joi");
 
 const app = express();
 
@@ -89,6 +90,43 @@ let guides = [
 app.get("/api/fitness", (req, res) => {
     res.send(guides);
 });
+
+app.post("/api/fitness", upload.single("image"), (req, res) => {
+    const result = validateGuide(req.body);
+
+    if (result.error) {
+        res.status(400).send(result.error.details[0].message);
+        return;
+    }
+
+    const guide = {
+        _id: guides.length + 1,
+        title: req.body.title,
+        category: req.body.category,
+        description: req.body.description,
+        best_time: req.body.best_time,
+        main_image: req.file
+            ? `images/${req.file.filename}`
+            : "images/pre-game-fuel.jpg"
+    };
+
+    guides.push(guide);
+
+    res.status(201).send(guide);
+});
+
+const validateGuide = (guide) => {
+    const schema = Joi.object({
+        title: Joi.string().trim().min(3).required(),
+        category: Joi.string()
+            .valid("Nutrition", "Meals", "Hydration", "Recovery")
+            .required(),
+        description: Joi.string().trim().min(10).required(),
+        best_time: Joi.string().trim().min(2).required()
+    });
+
+    return schema.validate(guide);
+};
 
 const port = process.env.PORT || 3000;
 

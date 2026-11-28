@@ -87,6 +87,9 @@ let guides = [
     }
 ];
 
+// keeps ids unique even after a guide is deleted
+let nextId = guides.length + 1;
+
 app.get("/api/fitness", (req, res) => {
     res.send(guides);
 });
@@ -100,7 +103,7 @@ app.post("/api/fitness", upload.single("image"), (req, res) => {
     }
 
     const guide = {
-        _id: guides.length + 1,
+        _id: nextId,
         title: req.body.title,
         category: req.body.category,
         description: req.body.description,
@@ -111,8 +114,52 @@ app.post("/api/fitness", upload.single("image"), (req, res) => {
     };
 
     guides.push(guide);
+    nextId++;
 
     res.status(201).send(guide);
+});
+
+app.put("/api/fitness/:id", upload.single("image"), (req, res) => {
+    const index = guides.findIndex((guide) => guide._id === parseInt(req.params.id));
+
+    if (index === -1) {
+        res.status(404).send("That guide could not be found.");
+        return;
+    }
+
+    const result = validateGuide(req.body);
+
+    if (result.error) {
+        res.status(400).send(result.error.details[0].message);
+        return;
+    }
+
+    const guide = guides[index];
+    guide.title = req.body.title;
+    guide.category = req.body.category;
+    guide.description = req.body.description;
+    guide.best_time = req.body.best_time;
+
+    // only replace the image if a new one was uploaded
+    if (req.file) {
+        guide.main_image = `images/${req.file.filename}`;
+    }
+
+    res.status(200).send(guide);
+});
+
+app.delete("/api/fitness/:id", (req, res) => {
+    const index = guides.findIndex((guide) => guide._id === parseInt(req.params.id));
+
+    if (index === -1) {
+        res.status(404).send("That guide could not be found.");
+        return;
+    }
+
+    const deletedGuide = guides[index];
+    guides.splice(index, 1);
+
+    res.status(200).send(deletedGuide);
 });
 
 const validateGuide = (guide) => {

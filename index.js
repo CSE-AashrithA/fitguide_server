@@ -1,7 +1,10 @@
+require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
 const Joi = require("joi");
+const mongoose = require("mongoose");
+const connectToDatabase = require("./db");
 
 const app = express();
 
@@ -20,9 +23,19 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage: storage });
 
-let guides = [
+const guideSchema = new mongoose.Schema({
+    title: String,
+    category: String,
+    description: String,
+    best_time: String,
+    main_image: String
+});
+
+const Guide = mongoose.model("Guide", guideSchema);
+
+// starting guides that get added if the database is empty
+const defaultGuides = [
     {
-        "_id": 1,
         "title": "Pre-Game Fuel",
         "category": "Nutrition",
         "description": "Choose carbohydrates and lean protein before practice or competition for steady energy.",
@@ -30,7 +43,6 @@ let guides = [
         "main_image": "images/pre-game-fuel.jpg"
     },
     {
-        "_id": 2,
         "title": "Recovery Nutrition",
         "category": "Nutrition",
         "description": "Eat a balanced meal with protein and carbohydrates after a workout to support recovery.",
@@ -38,7 +50,6 @@ let guides = [
         "main_image": "images/recovery-meal.jpg"
     },
     {
-        "_id": 3,
         "title": "Breakfast Fuel",
         "category": "Meals",
         "description": "Start busy mornings with a breakfast that includes protein, fruit, and whole grains.",
@@ -46,7 +57,6 @@ let guides = [
         "main_image": "images/breakfast.jpg"
     },
     {
-        "_id": 4,
         "title": "Smart Snacks",
         "category": "Meals",
         "description": "Keep easy snacks available between classes to maintain your energy throughout the day.",
@@ -54,7 +64,6 @@ let guides = [
         "main_image": "images/snacks.jpg"
     },
     {
-        "_id": 5,
         "title": "Hydration Basics",
         "category": "Hydration",
         "description": "Drink water regularly throughout the day instead of waiting until you feel thirsty.",
@@ -62,7 +71,6 @@ let guides = [
         "main_image": "images/hydration.jpg"
     },
     {
-        "_id": 6,
         "title": "Balanced Lunch",
         "category": "Meals",
         "description": "Build a lunch with carbohydrates, protein, vegetables, and healthy fats.",
@@ -70,7 +78,6 @@ let guides = [
         "main_image": "images/balanced-lunch.jpg"
     },
     {
-        "_id": 7,
         "title": "Dinner for Recovery",
         "category": "Recovery",
         "description": "A balanced dinner helps restore energy after a long day of classes and training.",
@@ -78,7 +85,6 @@ let guides = [
         "main_image": "images/dinner.jpg"
     },
     {
-        "_id": 8,
         "title": "Smoothie Recovery",
         "category": "Recovery",
         "description": "A fruit and protein smoothie is a quick option when you need recovery nutrition on the go.",
@@ -87,14 +93,22 @@ let guides = [
     }
 ];
 
-// keeps ids unique even after a guide is deleted
-let nextId = guides.length + 1;
+// adds the starting guides the first time the server connects
+const addDefaultGuides = async () => {
+    const count = await Guide.countDocuments();
 
-app.get("/api/fitness", (req, res) => {
+    if (count === 0) {
+        await Guide.insertMany(defaultGuides);
+        console.log("Added the default guides to the database");
+    }
+};
+
+app.get("/api/fitness", async (req, res) => {
+    const guides = await Guide.find();
     res.send(guides);
 });
 
-app.post("/api/fitness", upload.single("image"), (req, res) => {
+app.post("/api/fitness", upload.single("image"), async (req, res) => {
     const result = validateGuide(req.body);
 
     if (result.error) {
@@ -102,8 +116,7 @@ app.post("/api/fitness", upload.single("image"), (req, res) => {
         return;
     }
 
-    const guide = {
-        _id: nextId,
+    const guide = new Guide({
         title: req.body.title,
         category: req.body.category,
         description: req.body.description,
@@ -111,22 +124,13 @@ app.post("/api/fitness", upload.single("image"), (req, res) => {
         main_image: req.file
             ? `images/${req.file.filename}`
             : "images/pre-game-fuel.jpg"
-    };
+    });
 
-    guides.push(guide);
-    nextId++;
-
-    res.status(201).send(guide);
+    const newGuide = await guide.save();
+    res.status(201).send(newGuide);
 });
 
-app.put("/api/fitness/:id", upload.single("image"), (req, res) => {
-    const index = guides.findIndex((guide) => guide._id === parseInt(req.params.id));
-
-    if (index === -1) {
-        res.status(404).send("That guide could not be found.");
-        return;
-    }
-
+app.put("/api/fitness/:id", upload.single("image"), async (req, res) => {
     const result = validateGuide(req.body);
 
     if (result.error) {
@@ -134,32 +138,45 @@ app.put("/api/fitness/:id", upload.single("image"), (req, res) => {
         return;
     }
 
-    const guide = guides[index];
-    guide.title = req.body.title;
-    guide.category = req.body.category;
-    guide.description = req.body.description;
-    guide.best_time = req.body.best_time;
+    const changes = {
+        title: req.body.title,
+        category: req.body.category,
+        description: req.body.description,
+        best_time: req.body.best_time
+    };
 
     // only replace the image if a new one was uploaded
     if (req.file) {
-        guide.main_image = `images/${req.file.filename}`;
+        changes.main_image = `images/${req.file.filename}`;
     }
 
-    res.status(200).send(guide);
+    try {
+        const guide = await Guide.findByIdAndUpdate(req.params.id, changes, { returnDocument: "after" });
+
+        if (!guide) {
+            res.status(404).send("That guide could not be found.");
+            return;
+        }
+
+        res.status(200).send(guide);
+    } catch {
+        res.status(404).send("That guide could not be found.");
+    }
 });
 
-app.delete("/api/fitness/:id", (req, res) => {
-    const index = guides.findIndex((guide) => guide._id === parseInt(req.params.id));
+app.delete("/api/fitness/:id", async (req, res) => {
+    try {
+        const guide = await Guide.findByIdAndDelete(req.params.id);
 
-    if (index === -1) {
+        if (!guide) {
+            res.status(404).send("That guide could not be found.");
+            return;
+        }
+
+        res.status(200).send(guide);
+    } catch {
         res.status(404).send("That guide could not be found.");
-        return;
     }
-
-    const deletedGuide = guides[index];
-    guides.splice(index, 1);
-
-    res.status(200).send(deletedGuide);
 });
 
 const validateGuide = (guide) => {
@@ -177,6 +194,14 @@ const validateGuide = (guide) => {
 
 const port = process.env.PORT || 3000;
 
-app.listen(port, () => {
-    console.log("Server is running");
-});
+connectToDatabase()
+    .then(async () => {
+        await addDefaultGuides();
+
+        app.listen(port, () => {
+            console.log("Server is running");
+        });
+    })
+    .catch((error) => {
+        console.error("Could not connect to MongoDB", error);
+    });

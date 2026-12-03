@@ -14,7 +14,8 @@
                 <h1>FitGuide API</h1>
                 <p>
                     This server provides nutrition and recovery guide data
-                    for the FitGuide React website.
+                    for the FitGuide React website. The guides are saved
+                    in a MongoDB database.
                 </p>
 
                 <a class="api-button" href="/api/fitness">
@@ -23,17 +24,31 @@
             </section>
 
             <section class="api-info">
-                <h2>Available API Request</h2>
+                <h2>Available API Requests</h2>
 
                 <div class="api-request">
                     <p class="request-label">GET</p>
                     <a href="/api/fitness">/api/fitness</a>
+                    <span>Get all guides</span>
                 </div>
 
-                <p>
-                    This request returns a list of nutrition, hydration,
-                    meal, and recovery guides.
-                </p>
+                <div class="api-request">
+                    <p class="request-label">POST</p>
+                    <code>/api/fitness</code>
+                    <span>Add a new guide</span>
+                </div>
+
+                <div class="api-request">
+                    <p class="request-label">PUT</p>
+                    <code>/api/fitness/:id</code>
+                    <span>Edit a guide</span>
+                </div>
+
+                <div class="api-request">
+                    <p class="request-label">DELETE</p>
+                    <code>/api/fitness/:id</code>
+                    <span>Delete a guide</span>
+                </div>
             </section>
         </main>
     </body>

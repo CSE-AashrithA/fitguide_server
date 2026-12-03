@@ -99,11 +99,17 @@ body {
     padding: 6px 9px;
 }
 
-.api-request a {
+.api-request a,
+.api-request code {
     color: var(--navy);
     font-family: monospace;
     font-size: 1.05em;
     font-weight: bold;
+}
+
+.api-request span {
+    color: var(--gray-text);
+    margin-left: auto;
 }
 
 @media (max-width: 700px) {
